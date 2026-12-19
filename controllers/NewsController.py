@@ -18,16 +18,16 @@ class NewsController:
         self.userService = UserService()
 
     @news_controller_router.post("/save_article")
-    def save_article(self, news: News, user: str, token: str = Depends(oauth2_scheme)):
-        self.userService.authenticate(token)
+    def save_article(self, news: News, token: str = Depends(oauth2_scheme)):
+        user = self.userService.authenticate(token)
         self.newsService.save_article(news, user)
-    
+
     @news_controller_router.get("/get_saved_articles")
-    def get_saved_articles(self, user: str, token: str = Depends(oauth2_scheme)):
-        self.userService.authenticate(token)
+    def get_saved_articles(self, token: str = Depends(oauth2_scheme)):
+        user = self.userService.authenticate(token)
         return self.newsService.get_saved_articles(user)
-    
+
     @news_controller_router.post("/remove_article")
-    def remove_article(self, news: News, user: str, token: str = Depends(oauth2_scheme)):
-        self.userService.authenticate(token)
+    def remove_article(self, news: News, token: str = Depends(oauth2_scheme)):
+        user = self.userService.authenticate(token)
         return self.newsService.remove_article(news, user)

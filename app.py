@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 from controllers.UserController import user_controller_router
 from controllers.NewsController import news_controller_router
+from controllers.FeedController import feed_controller_router
 import os
 from dotenv import load_dotenv
 
@@ -17,6 +18,7 @@ tags_metadata = [
 # Include the routers from controller modules
 app.include_router(user_controller_router, prefix="/users", tags=["Users"])
 app.include_router(news_controller_router, prefix="/news", tags=["News"])
+app.include_router(feed_controller_router, prefix="/news", tags=["News"])
 
 app.add_middleware(
     CORSMiddleware,

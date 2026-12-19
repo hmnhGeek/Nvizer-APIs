@@ -88,7 +88,9 @@ class UserRepository(IUserRepository):
             session = self.activeSessionsEntityManager.find_one({"username": username})
             if not session:
                 raise HTTPException(status_code=401, detail="User session not found.")
-            
+
+            return username
+
         except PyJWTError:
             raise HTTPException(status_code=401, detail="Authentication failed, invalid or expired token.")
 

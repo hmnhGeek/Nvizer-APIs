@@ -26,15 +26,16 @@ class NewsRepository(INewsRepository):
         document = self.em.find_one({"article.url": news.url})
         if document is not None:
             current_users = document["savedBy"]
+            # The article is shared by everyone who saved it, so only its sole owner may rewrite it
+            owns_alone = all(saver == user for saver in current_users)
             if user not in current_users:
                 current_users.append(user)
 
-            self.em.update_one({"_id": document["_id"]}, {
-                "$set": {
-                    "article": news.model_dump(),
-                    "savedBy": current_users
-                }
-            })
+            changes = {"savedBy": current_users}
+            if owns_alone:
+                changes["article"] = news.model_dump()
+
+            self.em.update_one({"_id": document["_id"]}, {"$set": changes})
         else:
             document = SavedArticle(article=news, savedBy=[user])
             self.em.insert_one(document.model_dump())
@@ -60,9 +61,6 @@ class NewsRepository(INewsRepository):
                 self.em.delete_one({"_id": document["_id"]})
             else:
                 self.em.update_one({"_id": document["_id"]}, {
-                    "$set": {
-                        "article": news.model_dump(),
-                        "savedBy": current_users
-                    }
+                    "$set": {"savedBy": current_users}
                 })
         return self.get_all_articles_by_user(user); 
